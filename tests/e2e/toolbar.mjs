@@ -1,0 +1,23 @@
+import { chromium } from 'playwright-core';
+import { execSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+const server = createServer((_, res) => res.setHeader('content-type', 'text/html').end(readFileSync('tests/e2e/fixtures/portal.html'))).listen(0);
+const url = `http://localhost:${server.address().port}/`;
+const dist = resolve('dist');
+const context = await chromium.launchPersistentContext(mkdtempSync('/tmp/sa-'), { executablePath: process.env.CHROMIUM, headless: false, viewport: null, args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`, '--window-size=1200,850'] });
+const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+await new Promise((r) => setTimeout(r, 1500));
+console.log('first run opens:', context.pages().map((p) => p.url()).filter((u) => u.includes('app.html')).length === 1 ? 'profile page' : 'nothing');
+const page = await context.newPage(); await page.goto(url); await page.bringToFront(); await page.click('h1');
+const before = await worker.evaluate(async (u) => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); try { await chrome.scripting.executeScript({ target: { tabId: t.id }, func: () => 1 }); return 'allowed'; } catch { return 'refused'; } }, url);
+console.log('page access before opening SmartApply:', before);
+console.log('shortcut:', await worker.evaluate(async () => (await chrome.commands.getAll())[0]?.shortcut || 'not assigned'));
+// Extensions menu, SmartApply, the Autofill button, then the side panel button. Positions are for the window size above.
+const click = async (x, y, name) => { execSync(`xdotool mousemove ${x} ${y} click 1`); await new Promise((r) => setTimeout(r, 2000)); if (process.env.SHOTS) execSync(`import -window root ${process.env.SHOTS}/toolbar-${name}.png`); };
+const points = JSON.parse(process.env.POINTS ?? '[[1092,73],[900,234],[870,306],[1001,118]]');
+for (const [i, [x, y]] of points.entries()) await click(x, y, i + 1);
+await new Promise((r) => setTimeout(r, 1500));
+console.log('name:', await page.inputValue('[name=txt1]'), '| experience:', await page.inputValue('[name=exp]'), '| submits:', await page.evaluate(() => window.submits ?? 0));
+await context.close(); server.close();

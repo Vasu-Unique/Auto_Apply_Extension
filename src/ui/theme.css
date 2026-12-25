@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+
+  /* Paper */
+  --color-canvas: #faf9f5;
+  --color-surface: #ffffff;
+  --color-sunken: #f1ede0;
+  --color-line: #e8e4d8;
+  --color-field: #cdc7b6;
+
+  /* Ink. Also the colour of every main button */
+  --color-ink: #141414;
+  --color-soft: #625f56;
+  --color-brand: #141414;
+  --color-brand-deep: #35332d;
+  --color-on-brand: #ffffff;
+
+  /* Blocks. Each one also stands for a state */
+  --color-done: #78d28e;
+  --color-done-wash: #dcf3e1;
+  --color-blue: #4468f0;
+  --color-orange: #ff6637;
+  --color-yellow: #fddc20;
+
+  /* The same hues, dark enough for small text */
+  --color-warn: #b8390f;
+  --color-warn-wash: #ffe9df;
+  --color-draft: #2f51d0;
+  --color-draft-wash: #e6ecff;
+  --color-danger: #b8290f;
+}
+
+/* The scalloped lower edge of cream and coloured blocks. Colour comes from --scallop. */
+@utility scalloped {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(100% - 1px) 0 auto;
+    height: var(--scallop-depth, 18px);
+    background: radial-gradient(ellipse 50% 100% at 50% 0, var(--scallop) 97%, transparent) 0 0 / calc(100% / var(--scallop-count, 8)) 100% repeat-x;
+    pointer-events: none;
+  }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  body { @apply bg-canvas text-ink font-sans text-sm antialiased; }
+  body[data-page='popup'] { width: 392px; height: 600px; overflow: hidden; }
+  body[data-page='popup'].panel { width: auto; height: 100vh; }
+  button:not(:disabled), select, summary, [type='checkbox'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  ::placeholder { color: var(--color-soft); opacity: .75; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+}

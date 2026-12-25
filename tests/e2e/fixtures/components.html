@@ -1,0 +1,8 @@
+<!doctype html><html><head><title>Apply</title></head><body><h1>Senior Designer</h1>
+<sa-field label="First name"></sa-field><sa-field label="LinkedIn URL"></sa-field><sa-field label="Postal code"></sa-field>
+<div role="radiogroup" aria-label="Will you now or in the future require visa sponsorship?"><div role="radio" aria-checked="false" tabindex="0">Yes</div><div role="radio" aria-checked="false" tabindex="0">No</div></div>
+<p>Tell us about yourself</p><div contenteditable="true" style="min-height:60px;border:1px solid"></div>
+<script>
+customElements.define('sa-field',class extends HTMLElement{constructor(){super();const r=this.attachShadow({mode:'closed'});r.innerHTML='<label><span></span><input></label>';r.querySelector('span').textContent=this.getAttribute('label');const i=r.querySelector('input');i.addEventListener('input',()=>this.dataset.value=i.value)}});
+document.querySelectorAll('[role=radio]').forEach(r=>r.onclick=()=>{document.querySelectorAll('[role=radio]').forEach(o=>o.setAttribute('aria-checked',o===r))});
+</script></body></html>

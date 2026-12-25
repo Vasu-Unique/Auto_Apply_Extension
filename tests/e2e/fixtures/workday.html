@@ -1,0 +1,33 @@
+<!doctype html><html><head><title>My Experience</title></head><body>
+<h1>Apply</h1>
+<h3>My Information</h3>
+<div data-automation-id="formField-country"><label>Country</label><div><button type="button" aria-haspopup="listbox" id="c1" class="dd">Select One</button></div></div>
+<div data-automation-id="formField-legalNameSection_firstName"><label for="input-3">Given Name(s)</label><input id="input-3" data-automation-id="legalNameSection_firstName"></div>
+<div data-automation-id="formField-legalNameSection_lastName"><label for="input-4">Family Name</label><input id="input-4" data-automation-id="legalNameSection_lastName"></div>
+<div data-automation-id="formField-source"><label>How Did You Hear About Us?</label><div><button type="button" aria-haspopup="listbox" id="c2" class="dd">Select One</button></div></div>
+<h3>Work Experience 1</h3>
+<div><label for="j1">Job Title</label><input id="j1"></div>
+<div><label for="k1">Company</label><input id="k1"></div>
+<div><label for="l1">Location</label><input id="l1"></div>
+<div><label for="d1">From</label><input id="d1" placeholder="MM/YYYY"></div>
+<h3>Work Experience 2</h3>
+<div><label for="j2">Job Title</label><input id="j2"></div>
+<div><label for="k2">Company</label><input id="k2"></div>
+<div><label for="d2">From</label><input id="d2" placeholder="MM/YYYY"></div>
+<div><label for="e2">To</label><input id="e2" placeholder="MM/YYYY"></div>
+<h3>Education 1</h3>
+<div><label for="u1">School or University</label><input id="u1"></div>
+<div><label>Degree</label><div><button type="button" aria-haspopup="listbox" id="c3" class="dd">Select One</button></div></div>
+<h3>References</h3>
+<div><label for="r1">Full Name</label><input id="r1"></div>
+<div><label for="r2">Email</label><input id="r2"></div>
+<button type="button" id="next">Save and Continue</button>
+<script>
+const lists={c1:['United States of America','British Indian Ocean Territory','India','Indonesia'],c2:['LinkedIn','Job board'],c3:["Associate's Degree","Bachelor's Degree","Master's Degree"]};
+document.querySelectorAll('.dd').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelector('#pop')?.remove();
+  const ul=document.createElement('ul');ul.id='pop';ul.setAttribute('role','listbox');
+  setTimeout(()=>{for(const t of lists[b.id]){const li=document.createElement('li');li.setAttribute('role','option');li.textContent=t;li.onclick=()=>{b.textContent=t;ul.remove()};ul.append(li)}document.body.append(ul)},150);
+}));
+document.getElementById('next').onclick=()=>{window.submits=(window.submits||0)+1};
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SmartApply – Job Application Assistant",
+  "short_name": "SmartApply",
+  "version": "0.3.0",
+  "description": "Fills job application forms from a profile stored only on your computer. You review and submit.",
+  "minimum_chrome_version": "121",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "SmartApply", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "options_page": "app.html",
+  "side_panel": { "default_path": "popup.html?view=panel" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "unlimitedStorage", "activeTab", "scripting", "sidePanel"],
+  "optional_host_permissions": ["https://*/*"],
+  "content_security_policy": { "extension_pages": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' data:; frame-src blob: data:; object-src 'none'" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+A" } } }
+}

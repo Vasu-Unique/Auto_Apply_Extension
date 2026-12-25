@@ -1,0 +1,42 @@
+{
+  "personal": {
+    "firstName": "Asha",
+    "lastName": "Raman",
+    "city": "Hosur",
+    "district": "Krishnagiri",
+    "state": "Tamil Nadu",
+    "country": "India"
+  },
+  "professional": {
+    "designation": "UI/UX Designer",
+    "totalExperience": "2.5+",
+    "skills": [
+      "Figma",
+      "Framer",
+      "UI Design",
+      "UX Research",
+      "Wireframing",
+      "Prototyping",
+      "Design Systems",
+      "Responsive Design",
+      "Interaction Design"
+    ]
+  },
+  "education": [
+    {
+      "id": "seed-education",
+      "degree": "B.Sc.",
+      "field": "Information Technology",
+      "college": "Example College",
+      "startYear": "",
+      "endYear": "2025",
+      "cgpa": "",
+      "cgpaScale": "10"
+    }
+  ],
+  "links": {
+    "portfolio": "https://asha.example/",
+    "behance": "https://www.behance.net/example/",
+    "linkedin": "https://www.linkedin.com/in/example/"
+  }
+}

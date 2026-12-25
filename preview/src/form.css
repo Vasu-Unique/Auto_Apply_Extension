@@ -1,0 +1,25 @@
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px clamp(18px, 5vw, 52px) 60px; background: #fff; color: #1d2433; font: 15px/1.5 'Segoe UI', system-ui, sans-serif; }
+nav { display: none; }
+h1 { margin: 0 0 6px; font-size: 27px; line-height: 1.15; }
+h2 { margin: 0 0 4px; font-size: 16px; }
+#desc { max-width: 66ch; margin: 14px 0 24px; color: #4a5468; }
+form { max-width: 620px; }
+table { width: 100%; border-spacing: 0; }
+td { padding: 6px 0; vertical-align: middle; }
+td:first-child { width: 43%; padding-right: 14px; font-weight: 600; }
+input:not([type=radio], [type=checkbox], [type=file]), select, textarea { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #aab3c2; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+textarea { min-height: 110px; margin-top: 6px; }
+fieldset { margin: 18px 0; padding: 0; border: 0; }
+legend, form > p, form > label[for=why], .field > label { display: block; padding: 0; font-weight: 600; }
+form > p { margin: 18px 0 4px; }
+fieldset label, form > div > label:not([style], [for=state], [id]) { display: inline-flex; align-items: center; gap: 6px; margin: 6px 18px 0 0; min-height: 30px; }
+form > div { margin: 16px 0; }
+form > div > label { font-weight: 600; }
+input[type=radio], input[type=checkbox] { width: 18px; height: 18px; }
+button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #26365e; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+div[role=group] button { min-height: 36px; margin: 6px 10px 0 0; background: #e6e9f0; color: inherit; }
+form > label:has([name=terms]) { display: flex; gap: 8px; margin: 18px 0; }
+#sent { padding: 12px 14px; border-radius: 6px; background: #e8edf8; font-weight: 600; }
+@media (max-width: 520px) { td { display: block; width: auto !important; padding: 0; } td:first-child { margin-top: 12px; } }

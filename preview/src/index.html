@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SmartApply preview</title>
+<meta name="claude:search" content="A working preview of SmartApply, a Chrome extension that autofills job application forms. The viewer presses Autofill in the extension panel and watches a practice application form fill in, reviews drafts, and edits the profile, resumes, answers, roles and settings pages. Warm cream interface with black pill buttons and blue, orange, green and yellow blocks; also a product demo or browser extension mock-up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--bg:#faf9f5;--ground:#f1ede0;--ink:#141414;--soft:#625f56;--line:#e0dac9;--brand:#141414;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;letter-spacing:-.02em}
+button,select{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+button:hover,select:hover{border-color:var(--soft)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.tabs{display:flex;gap:4px}
+.tabs button{white-space:nowrap;padding:0 11px;border-color:transparent;background:none}
+.tabs [aria-pressed=true]{background:var(--brand);color:var(--on)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+main{position:relative;z-index:0;flex:1;min-height:0;display:flex;gap:14px;padding:14px 16px}
+iframe{width:100%;height:100%;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+#formBox{flex:1}#panelBox{flex:0 0 392px}#appBox{flex:1}
+[hidden]{display:none!important}
+/* Kept laid out while out of sight, so SmartApply can still read and fill it. */
+#formBox.away{position:absolute;inset:14px 16px;z-index:-1;visibility:hidden}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:0 16px 12px;color:var(--soft);font-size:13px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details ul{margin:6px 0 0;padding-left:18px;max-width:80ch}
+#only{display:none}
+@media(max-width:859px){#only{display:block}#panelBox{flex:1}body[data-view=form] #panelBox{display:none}.tools{margin-left:0}}
+</style>
+</head>
+<body data-view="form">
+<header>
+  <h1>SmartApply preview</h1>
+  <div class="tabs" role="group" aria-label="View">
+    <button id="v-form" data-view="form">Practice form</button>
+    <span id="only"><button id="v-panel" data-view="panel">SmartApply</button></span>
+    <button id="v-app" data-view="app">Profile pages</button>
+  </div>
+  <div class="tools">
+    <select id="which" aria-label="Practice form"><option value="portal.html">Company portal form</option><option value="google.html">Google Forms style</option><option value="steps.html">Two-step form</option></select>
+    <button id="sample">Add example details</button>
+    <button id="reset">Start over</button>
+  </div>
+</header>
+<main>
+  <div id="formBox"><iframe id="form" title="Practice application form" data-src="portal.html"></iframe></div>
+  <div id="panelBox"><iframe id="panel" title="SmartApply" data-src="popup.html?view=panel"></iframe></div>
+  <div id="appBox" hidden><iframe id="app" title="SmartApply profile pages" data-src="app.html#dashboard"></iframe></div>
+</main>
+<footer>
+  <span id="status" role="status">Press Autofill to fill the form. What you type here is kept in this browser only.</span>
+  <details><summary>What needs the installed extension</summary>
+    <ul><li>Filling real career sites. This preview only reaches the practice forms.</li><li>The toolbar icon and Chrome’s side panel. Here the panel is always open.</li><li>Exporting your data and opening a saved resume PDF.</li></ul>
+  </details>
+</footer>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const KEY = 'smartapply-preview';
+const stores = { local: {}, session: {} };
+try { stores.local = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(stores.local)); } catch {} };
+
+const frames = { form: $('form'), panel: $('panel'), app: $('app') };
+const send = (name, data) => frames[name].contentWindow?.postMessage(data, '*');
+const ui = ['panel', 'app'];
+
+// The practice form answers once its script has loaded.
+let runs = 0;
+let formReady = false;
+let queue = [];
+const pending = new Map();
+const run = (action, args) => new Promise((resolve) => {
+  pending.set(++runs, resolve);
+  const message = { sa: 'run', id: runs, action, args };
+  if (formReady) send('form', message); else queue.push(message);
+});
+const change = (items) => {
+  Object.assign(stores.local, items);
+  keep();
+  const changes = Object.fromEntries(Object.entries(items).map(([k, newValue]) => [k, { newValue }]));
+  ui.forEach((n) => send(n, { sa: 'changed', changes }));
+};
+
+const methods = {
+  get(area, keys) {
+    const all = stores[area];
+    return keys === null ? all : Object.fromEntries([keys].flat().filter((k) => k in all).map((k) => [k, all[k]]));
+  },
+  set(area, items) { if (area === 'local') change(items); else Object.assign(stores.session, items); },
+  remove(area, keys) { for (const k of [keys].flat()) delete stores[area][k]; keep(); },
+  open(hash) { send('app', { sa: 'goto', hash }); show('app'); },
+  async page(action, args) {
+    const value = await run(action, args);
+    if (action === 'scan') value.url = 'https://practice.example/';
+    return value;
+  },
+  announce(message) { send('panel', { sa: 'event', message }); },
+};
+
+addEventListener('message', async ({ source, data }) => {
+  const from = Object.keys(frames).find((n) => frames[n].contentWindow === source);
+  if (!from || !data?.sa) return;
+  if (data.sa === 'ready') {
+    if (from === 'form') { formReady = true; queue.forEach((m) => send('form', m)); queue = []; }
+  }
+  if (data.sa === 'ran') { pending.get(data.id)?.(data.value); pending.delete(data.id); }
+  if (data.sa === 'call') source.postMessage({ sa: 'reply', id: data.id, value: await methods[data.method]?.(...data.args) }, '*');
+});
+
+const views = document.querySelectorAll('[data-view]:not(body)');
+function show(view) {
+  document.body.dataset.view = view;
+  $('appBox').hidden = view !== 'app';
+  $('panelBox').hidden = view === 'app';
+  const away = view === 'app' || (view === 'panel' && innerWidth < 860);
+  $('formBox').classList.toggle('away', away);
+  views.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view || (view === 'panel' && innerWidth >= 860 && b.dataset.view === 'form')));
+}
+views.forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+addEventListener('resize', () => show(document.body.dataset.view));
+show('form');
+// Load the frames only now that their messages can be heard.
+for (const f of Object.values(frames)) f.src = f.dataset.src;
+
+const loadForm = () => {
+  formReady = false;
+  stores.session = {};
+  frames.form.src = $('which').value;
+  run('scan', []).then(() => send('panel', { sa: 'event', message: { type: 'fields-changed' } }));
+};
+$('which').addEventListener('change', loadForm);
+
+$('sample').addEventListener('click', () => {
+  const p = structuredClone(stores.local.profile?.value ?? SEED);
+  const fill = (group, values) => { for (const [k, v] of Object.entries(values)) if (!p[group][k]?.length) p[group][k] = v; };
+  fill('personal', { email: 'you@example.com', phoneCountryCode: '+91', phone: '9000000001' });
+  fill('compensation', { currentCtc: '450000', expectedCtc: '700000', noticePeriodDays: '30' });
+  fill('links', { resume: 'https://example.com/resume.pdf' });
+  fill('preferences', { openToRelocate: 'yes', workAuthCountries: ['India'] });
+  const items = { profile: { value: p, writer: 'preview' } };
+  if (!stores.local.resumes?.value.length) {
+    items.resumes = { value: [{ id: 'sample', label: 'Example resume', fileName: 'Example-Resume.pdf', mimeType: 'application/pdf', size: 20, addedAt: Date.now(), primary: true }], writer: 'preview' };
+    items['resumeFile:sample'] = 'data:application/pdf;base64,' + btoa('%PDF-1.4\n% example\n');
+  }
+  change(items);
+  $('status').textContent = 'Added a made-up email, phone, salary, notice period and resume where yours were blank.';
+});
+$('reset').addEventListener('click', () => {
+  stores.local = {};
+  keep();
+  $('status').textContent = 'Back to the starting profile and an empty form.';
+  frames.app.src = 'app.html#dashboard';
+  frames.panel.src = 'popup.html?view=panel';
+  loadForm();
+});
+}
+</script>
+</body>
+</html>

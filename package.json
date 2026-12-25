@@ -1,0 +1,34 @@
+{
+  "name": "smartapply",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && vite build --config vite.content.config.ts",
+    "build:test": "SMARTAPPLY_TEST=1 vite build && SMARTAPPLY_TEST=1 vite build --config vite.content.config.ts",
+    "test": "vitest run tests/unit",
+    "test:e2e": "npm run build:test && (node tests/e2e/run.mjs portal,data & a=$!; node tests/e2e/run.mjs react,embed & b=$!; node tests/e2e/run.mjs workday,google,components & c=$!; wait $a; x=$?; wait $b; y=$?; wait $c; z=$?; exit $((x+y+z)))"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "react-select": "^5.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
